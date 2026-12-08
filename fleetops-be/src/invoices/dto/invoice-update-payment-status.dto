@@ -1,0 +1,4 @@
+export class UpdateServiceDto {
+  paymentStatus?: "pending" | "paid";
+  paidAmount?: number;
+}

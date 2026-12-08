@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../rv-rental-frontend/rv-rental-fe"
+		},
+		{
+			"path": "../rv-rental-backend/rv-rental-be"
+		}
+	],
+	"settings": {}
+}
