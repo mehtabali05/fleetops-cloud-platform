@@ -12,3 +12,11 @@ coverage/
 
 k8s/02-secret.yaml
 
+
+# Terraform & Secrets
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
+ansible/inventory.ini
+k8s/02-secret.yaml

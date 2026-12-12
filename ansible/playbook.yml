@@ -1,0 +1,78 @@
+---
+- name: Configure FleetOps Free-Tier K3s Node
+  hosts: fleetops_nodes
+  become: true
+  tasks:
+    - name: Create 2GB swapfile to prevent OOM on t3.micro (1GB RAM)
+      shell: |
+        fallocate -l 2G /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile
+        swapon /swapfile
+        echo '/swapfile none swap sw 0 0' >> /etc/fstab
+      args:
+        creates: /swapfile
+
+    - name: Update apt cache and install base security packages
+      apt:
+        update_cache: yes
+        name:
+          - curl
+          - ufw
+          - ca-certificates
+          - apt-transport-https
+        state: present
+
+    - name: Configure UFW firewall rules
+      ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - "22"
+        - "80"
+        - "443"
+        - "6443"
+        - "30000:32767"
+
+    - name: Enable UFW firewall
+      ufw:
+        state: enabled
+        policy: deny
+
+    - name: Install K3s (Lightweight Kubernetes with Metrics Server)
+      shell: curl -sfL https://get.k3s.io | sh -
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Create .kube directory for ubuntu user
+      file:
+        path: /home/ubuntu/.kube
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Copy K3s kubeconfig for ubuntu user
+      copy:
+        src: /etc/rancher/k3s/k3s.yaml
+        dest: /home/ubuntu/.kube/config
+        remote_src: yes
+        owner: ubuntu
+        group: ubuntu
+        mode: "0600"
+
+    - name: Create application directory on server
+      file:
+        path: /opt/fleetops/k8s
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Sync Kubernetes manifests to server
+      copy:
+        src: ../k8s/
+        dest: /opt/fleetops/k8s/
+        owner: ubuntu
+        group: ubuntu
