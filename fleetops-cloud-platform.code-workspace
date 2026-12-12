@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../fleetops-cloud-platform/fleetops-fe"
+		},
+		{
+			"path": "../fleetops-cloud-platform/fleetops-be"
+		}
+	],
+	"settings": {}
+}

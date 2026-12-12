@@ -29,6 +29,13 @@
       "when": 1776795263144,
       "tag": "0003_tiny_lifeguard",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796743466296,
+      "tag": "0004_nebulous_squadron_supreme",
+      "breakpoints": true
     }
   ]
 }

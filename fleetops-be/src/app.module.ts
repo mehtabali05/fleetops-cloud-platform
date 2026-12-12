@@ -25,6 +25,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { SecurityModule } from './security/security.module';
 import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
+import { ObservabilityModule } from "./observability/observability.module";
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { APP_GUARD } from "@nestjs/core";
     CompanySettingsModule,
     AnalyticsModule,
     SecurityModule,
+    ObservabilityModule
   ],
   controllers: [AppController, UserProfileController],
   providers: [

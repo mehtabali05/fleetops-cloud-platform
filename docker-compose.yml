@@ -1,0 +1,110 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fleetops-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fleetops
+      POSTGRES_PASSWORD: fleetops_dev_password
+      POSTGRES_DB: fleetops_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fleetops -d fleetops_db"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+
+  fleetops-be:
+    build:
+      context: ./fleetops-be
+      dockerfile: Dockerfile
+    container_name: fleetops-be
+    restart: unless-stopped
+    env_file:
+      - ./fleetops-be/.env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      database: postgresql://fleetops:fleetops_dev_password@postgres:5432/fleetops_db
+      DATABASE_URL: postgresql://fleetops:fleetops_dev_password@postgres:5432/fleetops_db
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  fleetops-fe:
+    build:
+      context: ./fleetops-fe
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:3000
+    container_name: fleetops-fe
+    restart: unless-stopped
+    ports:
+      - "5173:8080"
+    depends_on:
+      - fleetops-be
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: fleetops-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: fleetops-cadvisor
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "8081:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: fleetops-node-exporter
+    restart: unless-stopped
+    ports:
+      - "9100:9100"
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    container_name: fleetops-grafana
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  pg_data:
+  prometheus_data:
+  grafana_data:
